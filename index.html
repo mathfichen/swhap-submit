@@ -20,7 +20,9 @@ input[type=text],input[type=email],textarea{width:100%;margin-top:.25rem;padding
 textarea{min-height:5.5rem;resize:vertical}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}
-input:required input:after { content:"*"; color: red;} 
+.required:after {
+  content:" *";
+  color: red;}
 @media(max-width:36rem){.row{grid-template-columns:1fr}}
 .item{border:1px solid var(--rule);border-radius:6px;padding:1rem;margin:0 0 1rem;background:var(--bg)}
 .item[hidden],.row[hidden]{display:none}

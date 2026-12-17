@@ -109,10 +109,8 @@ function addAuthor() {
   d.className = "item author";
   d.innerHTML = `
     <div class="vhead"><strong class="atitle"></strong><button type="button" class="small rm">Remove</button></div>
-    <div class="row">
       <label class="required">Given name </label><input type="text" class="given">
       <label class="required">Family name </label><input type="text" class="family">
-    </div>
     <div class="row">
       <label>Email <small>Optional. Will be public.</small><input type="email" class="aemail"></label>
       <label>Affiliation <small>Optional.</small><input type="text" class="affil"></label>
@@ -149,10 +147,8 @@ function addVersion() {
     <label class="drop">Drop the archive here or click to choose
       <span class="name">No file chosen</span>
       <input type="file" class="file"></label>
-    <div class="row">
-      <label class="required">Release tag </label><small>For example 1.0</small><input type="text" class="tag">
-      <label class="required">Release date </label><small>YYYY, YYYY-MM or YYYY-MM-DD. Leave out what you don't know.</small><input type="text" class="date">
-    </div>
+    <label class="required">Release tag </label><small>For example 1.0</small><input type="text" class="tag">
+    <label class="required">Release date </label><small>YYYY, YYYY-MM or YYYY-MM-DD. Leave out what you don't know.</small><input type="text" class="date">
     <label class="check"><input type="checkbox" class="same" checked> <span class="sametext"></span></label>
     <div class="row authorfields" hidden>
       <label class="required">Author of this version </label><input type="text" class="aname">

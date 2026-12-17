@@ -52,27 +52,30 @@ button.small{padding:.25rem .55rem;font-size:.85rem}
 <legend>About the software</legend>
 <label>Software Name <input type="text" id="sw_name" required></label>
 <label>Description <small>What the software does, in a few sentences.</small><textarea id="sw_desc" required></textarea></label>
-<label>Programming language <small>Main programming language.</small><input type="text" id="sw_pl">></label> 
+<label>Programming language <small>Main programming language.</small><input type="text" id="sw_pl"></label> 
 <label>Institution <small>Organization where the software was developed.</small><input type="text" id="sw_funder"></label>   
 <label>Application category <small>Digital Art.</small><input type="text" id="sw_funder"></label>   
 <label>Keywords <small>Keywords, separated by commas (,).</small><input type="text" id="sw_funder"></label>   
 <label>License <small>SPDX identifier or URL, if known (for example GPL-2.0-only).</small><input type="text" id="sw_license"></label>
 <label>Useful links <small>One per line: project pages, documentation, wikipedia page.</small><textarea id="sw_links"></textarea></label>
 <label>References <small>One per line: papers, DOIs.</small><textarea id="sw_refs"></textarea></label>
+  
 </fieldset>
 
 <fieldset>
 <legend>Who is submitting</legend>
 <div class="row">
 <label>Your name <input type="text" id="sub_name" required></label>
-<label>Your email <input type="email" id="sub_email" required></label>
+<label>Your email <small>Your email can be used by Software Heritage to reach out to you and to inform you about the archival of your code. It won't be made public.</small> <input type="email" id="sub_email" required></label>
 </div>
-<label class="check"><input type="checkbox" id="sub_public"> I understand that email addresses in this submission become public in the archive, and I agree to publish mine.</label>
+<label>Archival context <small>Share the context in which this archival request is taking place (personnal initiative, larger project etc.).</small><textarea id="sw_refs"></textarea></label>
+
+<label class="check"><input type="checkbox" id="sub_rights"> I understand that this code will be made public in the Software Heritage archive. I certify that I own the copyright, have permission from the rights holder, or that the software's license allows archiving and redistribution.</label>
 </fieldset>
 
 <fieldset>
 <legend>Versions</legend>
-<p class="note" style="margin-top:0">List versions oldest first. The archive history is built in this order.</p>
+<p class="note" style="margin-top:0"></p>
 <div id="versions"></div>
 <button type="button" id="add">Add a version</button>
 </fieldset>

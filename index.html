@@ -52,8 +52,8 @@ button.small{padding:.25rem .55rem;font-size:.85rem}
 <form id="f" novalidate>
 <fieldset>
 <legend>About the software</legend>
-<label>Software name <input type="text" id="sw_name" required></label>
-<label>Description <small>What the software does, in a few sentences.</small><textarea id="sw_desc" required></textarea></label>
+<label class="required">Software name <input type="text" id="sw_name"></label>
+<label class="required">Description <small>What the software does, in a few sentences.</small><textarea id="sw_desc"></textarea></label>
 <label>Programming language <small>Main programming language.</small><input type="text" id="sw_pl"></label>
 <label>Funding institution <small>Main organization where the software was developed.</small><input type="text" id="sw_inst"></label>
 <label>Application category <small>For example Digital art, Astronomy, Computer vision.</small><input type="text" id="sw_cat"></label>
@@ -72,8 +72,8 @@ button.small{padding:.25rem .55rem;font-size:.85rem}
 
 <fieldset>
 <legend>Who is submitting</legend>
-<label>Your name <input type="text" id="sub_name" required></label>
-<label>Your email <small>Software Heritage may use it to contact you about the archival of your code. It won't be made public.</small><input type="email" id="sub_email" required></label>
+<label class="required">Your name <input type="text" id="sub_name"></label>
+<label class="required">Your email <small>Software Heritage may use it to contact you about the archival of your code. It won't be made public.</small><input type="email" id="sub_email"></label>
 <label>Archival context <small>The context of this request (personal initiative, larger project, and so on).</small><textarea id="sub_context"></textarea></label>
 <label class="check"><input type="checkbox" id="sub_rights"> I understand that this code will be made public in the Software Heritage archive. I certify that I own the copyright, have permission from the rights holder, or that the software's license allows archiving and redistribution.</label>
 </fieldset>
@@ -109,8 +109,8 @@ function addAuthor() {
   d.innerHTML = `
     <div class="vhead"><strong class="atitle"></strong><button type="button" class="small rm">Remove</button></div>
     <div class="row">
-      <label>Given name <input type="text" class="given" required></label>
-      <label>Family name <input type="text" class="family" required></label>
+      <label class="required">Given name <input type="text" class="given"></label>
+      <label class="required">Family name <input type="text" class="family"></label>
     </div>
     <div class="row">
       <label>Email <small>Optional. Will be public.</small><input type="email" class="aemail"></label>
@@ -149,15 +149,15 @@ function addVersion() {
       <span class="name">No file chosen</span>
       <input type="file" class="file"></label>
     <div class="row">
-      <label>Release tag <small>For example 1.0</small><input type="text" class="tag" required></label>
-      <label>Release date <small>YYYY, YYYY-MM or YYYY-MM-DD. Leave out what you don't know.</small><input type="text" class="date" required></label>
+      <label class="required">Release tag <small>For example 1.0</small><input type="text" class="tag"></label>
+      <label class="required">Release date <small>YYYY, YYYY-MM or YYYY-MM-DD. Leave out what you don't know.</small><input type="text" class="date"></label>
     </div>
     <label class="check"><input type="checkbox" class="same" checked> <span class="sametext"></span></label>
     <div class="row authorfields" hidden>
-      <label>Author of this version <input type="text" class="aname"></label>
+      <label class="required">Author of this version <input type="text" class="aname"></label>
       <label>Author email <small>Optional. Will be public.</small><input type="email" class="amail"></label>
     </div>
-    <label>Description of this version <small>One line, used as the commit message.</small><input type="text" class="msg" required></label>`;
+    <label class="required">Description of this version <small>One line, used as the commit message.</small><input type="text" class="msg"></label>`;
   const drop = d.querySelector(".drop"), file = d.querySelector(".file");
   const show = () => d.querySelector(".name").textContent = file.files[0] ? file.files[0].name : "No file chosen";
   file.addEventListener("change", show);

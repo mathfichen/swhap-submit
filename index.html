@@ -10,20 +10,19 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:46rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
-h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:600;line-height:1.2}
-h1{font-size:2rem;margin:0 0 .5rem}
-h2{font-size:1.3rem;margin:0 0 1rem}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:600;line-height:1.2;font-size:2rem;margin:0 0 .5rem}
 .lead{color:var(--muted);margin:0 0 2rem;max-width:60ch}
 fieldset{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:1.25rem;margin:0 0 1.5rem}
 legend{padding:0 .4rem;font-family:Georgia,serif;font-size:1.15rem;font-weight:600}
 label{display:block;font-weight:600;font-size:.92rem;margin:0 0 .9rem}
 label small{display:block;font-weight:400;color:var(--muted)}
-input[type=text],input[type=email],input[type=url],textarea{width:100%;margin-top:.25rem;padding:.55rem .65rem;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:4px}
+input[type=text],input[type=email],textarea{width:100%;margin-top:.25rem;padding:.55rem .65rem;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:4px}
 textarea{min-height:5.5rem;resize:vertical}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}
 @media(max-width:36rem){.row{grid-template-columns:1fr}}
-.version{border:1px solid var(--rule);border-radius:6px;padding:1rem;margin:0 0 1rem;background:var(--bg)}
+.item{border:1px solid var(--rule);border-radius:6px;padding:1rem;margin:0 0 1rem;background:var(--bg)}
+.item[hidden],.row[hidden]{display:none}
 .vhead{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.75rem}
 .vhead strong{font-family:Georgia,serif;font-size:1.05rem}
 .drop{display:block;border:2px dashed var(--rule);background:var(--drop);border-radius:6px;padding:1rem;text-align:center;cursor:pointer;margin:0 0 .9rem;font-weight:400}
@@ -50,32 +49,35 @@ button.small{padding:.25rem .55rem;font-size:.85rem}
 <form id="f" novalidate>
 <fieldset>
 <legend>About the software</legend>
-<label>Software Name <input type="text" id="sw_name" required></label>
+<label>Software name <input type="text" id="sw_name" required></label>
 <label>Description <small>What the software does, in a few sentences.</small><textarea id="sw_desc" required></textarea></label>
-<label>Programming language <small>Main programming language.</small><input type="text" id="sw_pl"></label> 
-<label>Institution <small>Organization where the software was developed.</small><input type="text" id="sw_funder"></label>   
-<label>Application category <small>Digital Art.</small><input type="text" id="sw_funder"></label>   
-<label>Keywords <small>Keywords, separated by commas (,).</small><input type="text" id="sw_funder"></label>   
+<label>Programming language <small>Main programming language.</small><input type="text" id="sw_pl"></label>
+<label>Institution <small>Organization where the software was developed.</small><input type="text" id="sw_inst"></label>
+<label>Application category <small>For example Digital art, Astronomy, Computer vision.</small><input type="text" id="sw_cat"></label>
+<label>Keywords <small>Separated by commas.</small><input type="text" id="sw_kw"></label>
 <label>License <small>SPDX identifier or URL, if known (for example GPL-2.0-only).</small><input type="text" id="sw_license"></label>
-<label>Useful links <small>One per line: project pages, documentation, wikipedia page.</small><textarea id="sw_links"></textarea></label>
+<label>Useful links <small>One per line: project pages, documentation, Wikipedia page.</small><textarea id="sw_links"></textarea></label>
 <label>References <small>One per line: papers, DOIs.</small><textarea id="sw_refs"></textarea></label>
-  
+</fieldset>
+
+<fieldset>
+<legend>Authors of the software</legend>
+<p class="note" style="margin-top:0">Author emails are published with the metadata. Leave an email blank to publish none.</p>
+<div id="authors"></div>
+<button type="button" id="addauthor">Add an author</button>
 </fieldset>
 
 <fieldset>
 <legend>Who is submitting</legend>
-<div class="row">
 <label>Your name <input type="text" id="sub_name" required></label>
-<label>Your email <small>Your email can be used by Software Heritage to reach out to you and to inform you about the archival of your code. It won't be made public.</small> <input type="email" id="sub_email" required></label>
-</div>
-<label>Archival context <small>Share the context in which this archival request is taking place (personnal initiative, larger project etc.).</small><textarea id="sw_refs"></textarea></label>
-
+<label>Your email <small>Software Heritage may use it to contact you about the archival of your code. It won't be made public.</small><input type="email" id="sub_email" required></label>
+<label>Archival context <small>The context of this request (personal initiative, larger project, and so on).</small><textarea id="sub_context"></textarea></label>
 <label class="check"><input type="checkbox" id="sub_rights"> I understand that this code will be made public in the Software Heritage archive. I certify that I own the copyright, have permission from the rights holder, or that the software's license allows archiving and redistribution.</label>
 </fieldset>
 
 <fieldset>
 <legend>Versions</legend>
-<p class="note" style="margin-top:0"></p>
+<p class="note" style="margin-top:0">List versions oldest first. The archive history is built in this order.</p>
 <div id="versions"></div>
 <button type="button" id="add">Add a version</button>
 </fieldset>
@@ -96,12 +98,45 @@ const $ = id => document.getElementById(id);
 const ARCHIVE = /\.(zip|7z|tar|tgz|taz|tbz|tbz2|txz|tar\.gz|tar\.Z|tar\.bz2|tar\.xz|Z)$/i;
 const DATE = /^\d{4}(-\d{2}(-\d{2})?)?$/;
 const MAX = 100 * 1024 * 1024;
-let n = 0;
 
-function addVersion() {
-  n++;
+/* ---------- authors ---------- */
+function addAuthor() {
   const d = document.createElement("div");
-  d.className = "version";
+  d.className = "item author";
+  d.innerHTML = `
+    <div class="vhead"><strong class="atitle"></strong><button type="button" class="small rm">Remove</button></div>
+    <div class="row">
+      <label>Given name <input type="text" class="given" required></label>
+      <label>Family name <input type="text" class="family" required></label>
+    </div>
+    <div class="row">
+      <label>Email <small>Optional. Will be public.</small><input type="email" class="aemail"></label>
+      <label>Affiliation <small>Optional.</small><input type="text" class="affil"></label>
+    </div>`;
+  d.querySelector(".rm").onclick = () => { d.remove(); numberAuthors(); refreshSame(); };
+  $("authors").appendChild(d);
+  numberAuthors();
+  refreshSame();
+}
+function numberAuthors() {
+  const all = [...$("authors").children];
+  all.forEach((d, i) => {
+    d.querySelector(".atitle").textContent = "Author " + (i + 1);
+    d.querySelector(".rm").hidden = all.length === 1;
+  });
+}
+function readAuthors() {
+  return [...$("authors").children].map(d => ({
+    given: d.querySelector(".given").value.trim(), family: d.querySelector(".family").value.trim(),
+    email: d.querySelector(".aemail").value.trim(), affiliation: d.querySelector(".affil").value.trim()
+  }));
+}
+const fullName = a => (a.given + " " + a.family).trim();
+
+/* ---------- versions ---------- */
+function addVersion() {
+  const d = document.createElement("div");
+  d.className = "item version";
   d.innerHTML = `
     <div class="vhead"><strong class="vtitle"></strong>
       <span><button type="button" class="small up">Move up</button>
@@ -114,9 +149,10 @@ function addVersion() {
       <label>Release tag <small>For example 1.0</small><input type="text" class="tag" required></label>
       <label>Release date <small>YYYY, YYYY-MM or YYYY-MM-DD. Leave out what you don't know.</small><input type="text" class="date" required></label>
     </div>
-    <div class="row">
-      <label>Author of this version <input type="text" class="aname" required></label>
-      <label>Author email <small>Optional. Leave blank to publish none.</small><input type="email" class="amail"></label>
+    <label class="check"><input type="checkbox" class="same" checked> <span class="sametext"></span></label>
+    <div class="row authorfields" hidden>
+      <label>Author of this version <input type="text" class="aname"></label>
+      <label>Author email <small>Optional. Will be public.</small><input type="email" class="amail"></label>
     </div>
     <label>Description of this version <small>One line, used as the commit message.</small><input type="text" class="msg" required></label>`;
   const drop = d.querySelector(".drop"), file = d.querySelector(".file");
@@ -125,28 +161,50 @@ function addVersion() {
   ["dragenter", "dragover"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add("over"); }));
   ["dragleave", "drop"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove("over"); }));
   drop.addEventListener("drop", ev => { if (ev.dataTransfer.files.length) { file.files = ev.dataTransfer.files; show(); } });
-  d.querySelector(".up").onclick = () => { if (d.previousElementSibling) d.parentNode.insertBefore(d, d.previousElementSibling); number(); };
-  d.querySelector(".down").onclick = () => { if (d.nextElementSibling) d.parentNode.insertBefore(d.nextElementSibling, d); number(); };
-  d.querySelector(".rm").onclick = () => { d.remove(); number(); };
+  d.querySelector(".same").onchange = () => { d.querySelector(".authorfields").hidden = d.querySelector(".same").checked; };
+  d.querySelector(".up").onclick = () => { if (d.previousElementSibling) d.parentNode.insertBefore(d, d.previousElementSibling); numberVersions(); };
+  d.querySelector(".down").onclick = () => { if (d.nextElementSibling) d.parentNode.insertBefore(d.nextElementSibling, d); numberVersions(); };
+  d.querySelector(".rm").onclick = () => { d.remove(); numberVersions(); };
   $("versions").appendChild(d);
-  number();
+  numberVersions();
+  refreshSame();
 }
-function number() {
+function numberVersions() {
   [...$("versions").children].forEach((d, i) => d.querySelector(".vtitle").textContent = "Version " + (i + 1));
 }
+/* keeps the "same author" label in step with the first author above */
+function refreshSame() {
+  const first = readAuthors()[0];
+  const name = first && fullName(first) ? first.given + " " + first.family : "the first author";
+  document.querySelectorAll(".sametext").forEach(s => s.textContent = "Same author as registered above (" + name.trim() + ")");
+}
+$("authors").addEventListener("input", refreshSame);
 
+/* ---------- read + validate ---------- */
 function read() {
   const lines = v => v.split("\n").map(s => s.trim()).filter(Boolean);
+  const authors = readAuthors();
   return {
-    sw: { name: $("sw_name").value.trim(), description: $("sw_desc").value.trim(), license: $("sw_license").value.trim(),
+    sw: { name: $("sw_name").value.trim(), description: $("sw_desc").value.trim(),
+          programmingLanguage: $("sw_pl").value.trim(), institution: $("sw_inst").value.trim(),
+          applicationCategory: $("sw_cat").value.trim(),
+          keywords: $("sw_kw").value.split(",").map(s => s.trim()).filter(Boolean),
+          license: $("sw_license").value.trim(),
           links: lines($("sw_links").value), references: lines($("sw_refs").value) },
-    sub: { name: $("sub_name").value.trim(), email: $("sub_email").value.trim(), public: $("sub_public").checked },
-    versions: [...$("versions").children].map(d => ({
-      file: d.querySelector(".file").files[0] || null,
-      tag: d.querySelector(".tag").value.trim(), date: d.querySelector(".date").value.trim(),
-      author: d.querySelector(".aname").value.trim(), email: d.querySelector(".amail").value.trim(),
-      msg: d.querySelector(".msg").value.trim()
-    }))
+    authors,
+    sub: { name: $("sub_name").value.trim(), email: $("sub_email").value.trim(),
+           context: $("sub_context").value.trim(), rights: $("sub_rights").checked },
+    versions: [...$("versions").children].map(d => {
+      const same = d.querySelector(".same").checked;
+      return {
+        file: d.querySelector(".file").files[0] || null,
+        tag: d.querySelector(".tag").value.trim(), date: d.querySelector(".date").value.trim(),
+        sameAuthor: same,
+        author: same ? fullName(authors[0] || {given: "", family: ""}) : d.querySelector(".aname").value.trim(),
+        email: same ? (authors[0] ? authors[0].email : "") : d.querySelector(".amail").value.trim(),
+        msg: d.querySelector(".msg").value.trim()
+      };
+    })
   };
 }
 
@@ -154,8 +212,9 @@ function validate(s, needFiles) {
   const e = [];
   if (!s.sw.name) e.push("Enter the software name.");
   if (!s.sw.description) e.push("Enter a description of the software.");
+  s.authors.forEach((a, i) => { if (!a.given || !a.family) e.push("Author " + (i + 1) + ": enter the given name and the family name."); });
   if (!s.sub.name || !s.sub.email) e.push("Enter your name and email.");
-  if ((s.sub.email || s.versions.some(v => v.email)) && !s.sub.public) e.push("Tick the box agreeing that email addresses will be public, or remove the emails.");
+  if (!s.sub.rights) e.push("Tick the box certifying that you may submit this code for public archiving.");
   if (!s.versions.length) e.push("Add at least one version.");
   const tags = new Set();
   s.versions.forEach((v, i) => {
@@ -173,6 +232,7 @@ function validate(s, needFiles) {
   return e;
 }
 
+/* ---------- build the zip ---------- */
 const csv = f => /[",\n\r]/.test(f) ? '"' + f.replace(/"/g, '""') + '"' : f;
 const yq = f => JSON.stringify(f);
 
@@ -186,17 +246,26 @@ async function build(s, withFiles) {
   const hashes = [];
   for (const v of s.versions) hashes.push(v.file ? await sha256(v.file) : null);
 
-  // codemeta.json (general metadata)
+  // codemeta.json
   const cm = { "@context": "https://doi.org/10.5063/schema/codemeta-2.0", "@type": "SoftwareSourceCode",
     name: s.sw.name, description: s.sw.description };
+  if (s.sw.programmingLanguage) cm.programmingLanguage = s.sw.programmingLanguage;
+  if (s.sw.applicationCategory) cm.applicationCategory = s.sw.applicationCategory;
+  if (s.sw.keywords.length) cm.keywords = s.sw.keywords;
   if (s.sw.license) cm.license = s.sw.license;
+  if (s.sw.institution) cm.producer = { "@type": "Organization", name: s.sw.institution };
   if (s.sw.links.length) cm.url = s.sw.links[0];
   if (s.sw.links.length > 1) cm.sameAs = s.sw.links.slice(1);
   if (s.sw.references.length) cm.referencePublication = s.sw.references;
-  cm.contributor = [{ "@type": "Person", name: s.sub.name }];
+  cm.author = s.authors.map(a => {
+    const p = { "@type": "Person", givenName: a.given, familyName: a.family };
+    if (a.email) p.email = a.email;
+    if (a.affiliation) p.affiliation = { "@type": "Organization", name: a.affiliation };
+    return p;
+  });
   zip.file("metadata/codemeta.json", JSON.stringify(cm, null, 2) + "\n");
 
-  // version_history.csv (one row per version, curator columns left for the curator)
+  // version_history.csv
   const rows = ["directory name,date,author name,author email,curator name,curator email,release tag,commit message"];
   s.versions.forEach(v => rows.push([v.tag, v.date, v.author, v.email, "", "", v.tag, v.msg].map(csv).join(",")));
   zip.file("metadata/version_history.csv", rows.join("\n") + "\n");
@@ -210,11 +279,13 @@ async function build(s, withFiles) {
   });
   zip.file("metadata/extraction-recipe.yaml", rec.join("\n") + "\n");
 
-  // submission.json (machine-readable record of everything entered)
-  const sub = { schema: "swhap-submission/1", software: s.sw,
-    submitter: { name: s.sub.name, email: s.sub.email }, versions: s.versions.map((v, i) => ({
-      directory: v.tag, release_tag: v.tag, date: v.date, author: { name: v.author, email: v.email },
-      message: v.msg, archive: v.file ? v.file.name : null, sha256: hashes[i] })) };
+  // submission.json (everything entered, including private fields)
+  const sub = { schema: "swhap-submission/1", software: s.sw, authors: s.authors,
+    submitter: { name: s.sub.name, email: s.sub.email, context: s.sub.context, rights_certified: s.sub.rights },
+    versions: s.versions.map((v, i) => ({
+      directory: v.tag, release_tag: v.tag, date: v.date, same_author_as_first: v.sameAuthor,
+      author: { name: v.author, email: v.email }, message: v.msg,
+      archive: v.file ? v.file.name : null, sha256: hashes[i] })) };
   zip.file("submission.json", JSON.stringify(sub, null, 2) + "\n");
 
   if (withFiles) s.versions.forEach(v => zip.file("raw_materials/" + v.tag + "/" + v.file.name, v.file));
@@ -238,9 +309,11 @@ async function run(withFiles) {
   }
 }
 
+$("addauthor").onclick = addAuthor;
 $("add").onclick = addVersion;
 $("f").addEventListener("submit", ev => { ev.preventDefault(); run(true); });
 $("metaonly").onclick = () => run(false);
+addAuthor();
 addVersion();
 </script>
 </body>

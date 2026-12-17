@@ -263,7 +263,7 @@ async function build(s, withFiles) {
     if (a.affiliation) p.affiliation = { "@type": "Organization", name: a.affiliation };
     return p;
   });
-  zip.file("metadata/codemeta.json", JSON.stringify(cm, null, 2) + "\n");
+  zip.file("codemeta.json", JSON.stringify(cm, null, 2) + "\n");
 
   // version_history.csv
   const rows = ["directory name,date,author name,author email,curator name,curator email,release tag,commit message"];
